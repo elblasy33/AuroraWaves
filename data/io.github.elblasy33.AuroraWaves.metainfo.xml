@@ -70,6 +70,13 @@
     <color type="primary" scheme_preference="dark">#8a1538</color>
   </branding>
   <releases>
+    <release version="0.1.12" date="2026-11-29">
+      <description>
+        <ul>
+          <li>Rebuilt with the latest Ubuntu security updates</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.11" date="2026-11-21">
       <description>
         <ul>
