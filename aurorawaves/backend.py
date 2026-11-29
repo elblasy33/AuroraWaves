@@ -54,6 +54,19 @@ class Backend(QObject):
 
         self._pool.submit(work)
 
+    @Slot(str, QJSValue)
+    def coverColor(self, url, callback):
+        """The dominant colour of a cover ("#rrggbb", or "" for a grey one), worked out off the UI thread."""
+        self._next += 1
+        job_id = self._next
+        self._callbacks[job_id] = callback
+
+        def work():
+            from .covercolor import color_of
+            self._finished.emit(job_id, color_of(url))
+
+        self._pool.submit(work)
+
     @Slot(int, str)
     def _deliver(self, job_id, out):
         cb = self._callbacks.pop(job_id, None)

@@ -106,6 +106,10 @@ Item {
                     GlassSwitch { accent: page.app.accent; checked: Prefs.useStationAccent; onToggled: Prefs.useStationAccent = checked }
                 }
                 Row2 {
+                    label: page.app.t("ألوان البرنامج من صورة الأغنية")
+                    GlassSwitch { accent: page.app.accent; checked: Prefs.useCoverAccent; onToggled: Prefs.useCoverAccent = checked }
+                }
+                Row2 {
                     label: page.app.t("الحركات")
                     GlassSwitch { accent: page.app.accent; checked: Prefs.animations; onToggled: Prefs.animations = checked }
                 }

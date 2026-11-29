@@ -71,11 +71,55 @@ Item {
         // the library first: it renews a stale browser session, so the home feed is personal too
         app.runYt("library", "-", function (r) {
             ytp.lib = r && (r.liked || r.error) ? r : { error: "failed" }
+            if (ytp.lib.error === "session-expired" && ytp.canRenew && Date.now() - ytp.renewAsked > 120000) {
+                ytp.renewSession()
+                fetchHome()            // the general feed meanwhile; the personal one follows the renewal
+                return
+            }
             fetchHome()
         })
     }
     readonly property bool libReady: lib !== null && !lib.error
-    readonly property bool libExpired: lib !== null && !!lib.error
+    readonly property bool libExpired: lib !== null && !!lib.error && !renewing
+
+    // Snap / Flatpak: the session came from the sign-in helper, which runs outside the sandbox.
+    // Chrome rotates its Google cookies within minutes, so that copy goes stale: when YouTube
+    // rejects it, ask the helper (through its link) for a fresh one and try the library again.
+    readonly property bool canRenew: managed && !!app.ytStatus.helperReady && account.method === "helper"
+    property real renewAsked: 0
+    property int renewTries: 0
+    readonly property bool renewing: renewTimer.running
+    function renewSession() {
+        renewAsked = Date.now()
+        renewTries = 0
+        Backend.openUrl("aurora-waves-signin:renew")
+        renewTimer.restart()
+    }
+    Timer {
+        id: renewTimer
+        interval: 2500
+        repeat: true
+        onTriggered: {
+            ytp.renewTries++
+            app.runYt("library", "-", function (r) {
+                if (!ytp.renewing) return
+                if (r && r.liked) {
+                    renewTimer.stop()
+                    ytp.lib = r
+                    ytp.home = []
+                    ytp.homeLoading = false
+                    ytp.loadHome()     // personal feed now (the library call is quick when fresh)
+                    return
+                }
+                var failed = ((app.ytStatus.helperError || {}).time || 0) * 1000 >= ytp.renewAsked - 2000
+                if (ytp.renewTries >= 8 || failed) {
+                    renewTimer.stop()
+                    ytp.lib = r && r.error ? r : { error: "session-expired" }
+                }
+            })
+            app.ytCheck()              // picks up a helper error report
+        }
+    }
 
     function loginWith(params) {
         loginBusy = params.browser || "headers"
@@ -653,7 +697,7 @@ Item {
                                     Layout.fillWidth: true
                                     wrapMode: Text.WordWrap
                                     font: Kirigami.Theme.smallFont
-                                    text: ytp.account.method === "browser"
+                                    text: ytp.account.method === "browser" || ytp.canRenew
                                           ? app.t("انتهت جلسة تسجيل الدخول. تأكد أنك ما زلت مسجّلًا في يوتيوب ميوزك داخل المتصفح، ثم أعد الاتصال.")
                                           : app.t("انتهت جلسة تسجيل الدخول. سجّل الدخول من جديد.")
                                 }
@@ -661,8 +705,20 @@ Item {
                                     text: ytp.loginBusy !== "" ? app.t("جاري التحقق…") : app.t("إعادة الاتصال")
                                     enabled: ytp.loginBusy === ""
                                     onClicked: ytp.account.method === "browser" ? ytp.loginWith({ browser: ytp.account.browser })
-                                                                               : ytp.showAccount()
+                                             : ytp.canRenew ? ytp.renewSession()
+                                             : ytp.showAccount()
                                 }
+                            }
+                        }
+                        RowLayout {
+                            visible: ytp.query.trim() === "" && ytp.renewing
+                            spacing: Kirigami.Units.smallSpacing
+                            QQC2.BusyIndicator { running: parent.visible; implicitWidth: ytp.gu * 1.4; implicitHeight: implicitWidth }
+                            QQC2.Label {
+                                Layout.fillWidth: true
+                                wrapMode: Text.WordWrap
+                                opacity: 0.8
+                                text: app.t("جاري تجديد جلسة يوتيوب ميوزك من متصفحك…")
                             }
                         }
                         SectionTitle {

@@ -71,6 +71,7 @@ QQC2.ApplicationWindow {
     AppState {
         id: app
         expanded: win.visible
+        coverSource: win.coverUrl
         width: 0; height: 0
     }
 

@@ -26,7 +26,26 @@ Item {
     property var stations: []
     property string currentId: cfg.lastStation
     readonly property var current: findStation(currentId, stations)
-    readonly property color accent: (cfg.useStationAccent && current) ? current.color : Theme.highlightColor
+    property color accent: (cfg.useCoverAccent && coverColor !== "") ? coverColor
+                         : (cfg.useStationAccent && current) ? current.color : Theme.highlightColor
+    Behavior on accent { ColorAnimation { duration: 700 } }    // a new song fades to its colour
+
+    // ---------- colours from the cover ----------
+    // The window sets coverSource to the picture on screen (the song's cover, or the station's
+    // logo); its dominant colour becomes the accent. "" while unknown or for a grey picture.
+    property string coverSource: ""
+    property string coverColor: ""
+    property int coverSeq: 0
+    onCoverSourceChanged: pickCoverColor()
+    function pickCoverColor() {
+        var mySeq = ++coverSeq
+        if (!cfg.useCoverAccent || coverSource === "") { coverColor = ""; return }
+        Backend.coverColor(coverSource, function (c) { if (mySeq === root.coverSeq) root.coverColor = c })
+    }
+    Connections {
+        target: root.cfg
+        function onUseCoverAccentChanged() { root.pickCoverColor() }
+    }
     readonly property var groups: {
         var g = []
         for (var i = 0; i < stations.length; i++) {

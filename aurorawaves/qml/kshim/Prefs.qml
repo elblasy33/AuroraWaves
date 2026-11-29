@@ -13,6 +13,7 @@ QtObject {
     property bool animations: true
     property int logoShape: 0                  // squircle | circle | soft square
     property bool useStationAccent: true
+    property bool useCoverAccent: true         // the app takes its colour from the cover on screen
     property bool showEqualizer: true
     property bool showStreamInfo: true
     property bool showGroups: true
@@ -26,7 +27,7 @@ QtObject {
     property string lastPage: "home"
 
     readonly property var keys: ["language", "theme", "glassOpacity", "auroraEnabled", "auroraStrength",
-        "animations", "logoShape", "useStationAccent", "showEqualizer", "showStreamInfo", "showGroups",
+        "animations", "logoShape", "useStationAccent", "useCoverAccent", "showEqualizer", "showStreamInfo", "showGroups",
         "keepInTray", "resumeOnStart", "mprisEnabled", "volume", "lastStation", "sidebarCollapsed",
         "showQueuePanel", "lastPage"]
     property bool loaded: false

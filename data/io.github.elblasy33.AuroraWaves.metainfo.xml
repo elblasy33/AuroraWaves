@@ -70,6 +70,17 @@
     <color type="primary" scheme_preference="dark">#8a1538</color>
   </branding>
   <releases>
+    <release version="0.1.13" date="2026-11-29">
+      <description>
+        <ul>
+          <li>The app's colours follow the cover of the song that is playing (can be turned off in
+            Settings)</li>
+          <li>Snap and Flatpak: when the YouTube Music session expires, the app renews it from your
+            browser by itself, so your own library and recommendations come back without signing
+            in again</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.12" date="2026-11-29">
       <description>
         <ul>

@@ -304,6 +304,8 @@ var EN = {
     "جاري التحقق…": "Checking…",
     "انتهت جلسة تسجيل الدخول. تأكد أنك ما زلت مسجّلًا في يوتيوب ميوزك داخل المتصفح، ثم أعد الاتصال.": "Your sign-in session expired. Make sure you are still signed in to YouTube Music in the browser, then reconnect.",
     "انتهت جلسة تسجيل الدخول. سجّل الدخول من جديد.": "Your sign-in session expired. Please sign in again.",
+    "جاري تجديد جلسة يوتيوب ميوزك من متصفحك…": "Renewing the YouTube Music session from your browser…",
+    "ألوان البرنامج من صورة الأغنية": "Take the app's colours from the song's cover",
     "إعادة الاتصال": "Reconnect",
     "تشغيل عشوائي لما أحب": "Shuffle my likes",
     "قوائمك": "Your playlists",
